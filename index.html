@@ -4,221 +4,392 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Team Söder</title>
+  <meta name="description" content="Team Söder — the crew. Somewhere between Söder and the afterparty." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0a0a0b;
-      --card: #161618;
-      --card-hover: #1e1e21;
-      --text: #f5f5f7;
-      --muted: #8a8a92;
-      --line: #262629;
-      --accent: #ffd23f;
+      /* slate ramp */
+      --slate-200: #e2e8f0;
+      --slate-300: #cbd5e1;
+      --slate-400: #94a3b8;
+      --slate-500: #64748b;
+      --slate-600: #475569;
+      --slate-700: #334155;
+      --slate-800: #1e293b;
+      --slate-900: #0f172a;
+      --slate-950: #020617;
+      /* gold accent */
+      --gold-300: #fadb5f;
+      --gold-400: #f0b429;
+      --gold-500: #de911d;
+
+      --bg: var(--slate-950);
+      --heading: var(--slate-200);
+      --body: var(--slate-400);
+      --muted: var(--slate-500);
+      --accent: var(--gold-400);
+
+      --font-display: "Sora", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+    }
+
+    :root[data-theme="light"] {
+      --bg: #f8fafc;
+      --heading: #0f172a;
+      --body: #475569;
+      --muted: #64748b;
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
+    html { scroll-behavior: smooth; }
+
     body {
       background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      min-height: 100vh;
+      color: var(--body);
+      font-family: var(--font-body);
+      line-height: 1.6;
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
+      transition: background 0.3s ease, color 0.3s ease;
     }
 
-    /* Soft glow behind the header */
-    .glow {
+    /* Cursor-follow gold glow */
+    #glow {
       position: fixed;
-      top: -200px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 700px;
-      height: 500px;
-      background: radial-gradient(circle, rgba(255,210,63,0.14) 0%, rgba(255,210,63,0) 70%);
+      inset: 0;
+      z-index: 30;
       pointer-events: none;
-      z-index: 0;
+      transition: opacity 0.3s;
     }
 
-    .wrap {
-      position: relative;
-      z-index: 1;
-      max-width: 680px;
-      margin: 0 auto;
-      padding: 64px 20px 80px;
+    a { color: inherit; text-decoration: none; }
+
+    /* ===== Top-right theme toggle ===== */
+    .controls {
+      position: fixed;
+      right: 20px;
+      top: 20px;
+      z-index: 40;
     }
-
-    header { text-align: center; margin-bottom: 48px; }
-
-    .eyebrow {
-      display: inline-block;
-      font-size: 12px;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      color: var(--accent);
-      font-weight: 600;
-      margin-bottom: 16px;
-      padding: 6px 14px;
-      border: 1px solid rgba(255,210,63,0.25);
-      border-radius: 999px;
-    }
-
-    h1 {
-      font-size: clamp(48px, 12vw, 88px);
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 0.95;
-      margin-bottom: 18px;
-    }
-
-    h1 .o { color: var(--accent); }
-
-    .subtitle {
-      color: var(--muted);
-      font-size: 16px;
-      max-width: 420px;
-      margin: 0 auto;
-      line-height: 1.5;
-    }
-
-    .count {
-      display: block;
-      margin-top: 8px;
-      font-size: 13px;
-      color: #55555c;
-    }
-
-    /* Member list */
-    .members {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .member {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: 16px 18px;
-      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
-      cursor: default;
-      opacity: 0;
-      animation: rise 0.5s ease forwards;
-    }
-
-    .member:hover {
-      transform: translateY(-2px);
-      background: var(--card-hover);
-      border-color: #34343a;
-    }
-
-    .avatar {
-      flex: 0 0 auto;
-      width: 54px;
-      height: 54px;
-      border-radius: 50%;
+    .toggle {
+      width: 40px;
+      height: 40px;
       display: grid;
       place-items: center;
+      border-radius: 999px;
+      border: 1px solid var(--slate-700);
+      background: var(--slate-900);
+      color: var(--slate-400);
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    :root[data-theme="light"] .toggle { background: #fff; border-color: #cbd5e1; }
+    .toggle:hover { border-color: var(--gold-400); color: var(--gold-400); }
+    .toggle svg { width: 20px; height: 20px; }
+    .icon-sun { display: none; }
+    :root[data-theme="light"] .icon-moon { display: none; }
+    :root[data-theme="light"] .icon-sun { display: block; }
+
+    /* ===== Layout ===== */
+    .container {
+      margin: 0 auto;
+      min-height: 100vh;
+      max-width: 1152px;
+      padding: 48px 24px;
+    }
+    @media (min-width: 1024px) {
+      .container { padding: 0 96px; display: flex; justify-content: space-between; gap: 16px; }
+    }
+
+    /* ===== Sidebar ===== */
+    .sidebar { }
+    @media (min-width: 1024px) {
+      .sidebar {
+        position: sticky;
+        top: 0;
+        display: flex;
+        max-height: 100vh;
+        width: 48%;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 96px 0;
+      }
+    }
+
+    h1.brand {
+      font-family: var(--font-display);
+      font-size: clamp(40px, 8vw, 52px);
       font-weight: 700;
-      font-size: 19px;
-      color: #0a0a0b;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.03em;
+      color: var(--heading);
+      line-height: 1;
     }
+    h1.brand .o { color: var(--gold-400); }
 
-    .info { min-width: 0; }
-
-    .name {
-      font-size: 18px;
-      font-weight: 600;
+    .role {
+      margin-top: 12px;
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 500;
       letter-spacing: -0.01em;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      color: var(--gold-400);
+    }
+    .tagline {
+      margin-top: 16px;
+      max-width: 20rem;
+      font-size: 16px;
+      color: var(--body);
     }
 
-    .handle {
-      font-size: 14px;
+    /* Nav */
+    nav.jump { display: none; }
+    @media (min-width: 1024px) { nav.jump { display: block; } }
+    nav.jump ul { list-style: none; margin-top: 64px; width: max-content; }
+    .nav-link { display: flex; align-items: center; padding: 12px 0; }
+    .nav-indicator {
+      margin-right: 16px;
+      height: 1px;
+      width: 32px;
+      background: var(--slate-600);
+      transition: all 0.2s ease;
+    }
+    .nav-text {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--slate-500);
+      transition: color 0.2s ease;
+    }
+    .nav-link:hover .nav-indicator,
+    .nav-link.active .nav-indicator { width: 64px; background: var(--gold-400); }
+    .nav-link:hover .nav-text,
+    .nav-link.active .nav-text { color: var(--gold-400); }
+
+    /* Socials */
+    .socials { margin-top: 32px; display: flex; align-items: center; gap: 20px; }
+    .socials a { color: var(--slate-500); transition: color 0.2s; }
+    .socials a:hover { color: var(--gold-400); }
+    .socials svg { width: 22px; height: 22px; }
+
+    /* ===== Main ===== */
+    main {
+      padding-top: 72px;
+    }
+    @media (min-width: 1024px) { main { width: 52%; padding: 96px 0; } }
+
+    section { margin-bottom: 88px; }
+
+    .section-label {
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--heading);
+      margin-bottom: 24px;
+    }
+    @media (min-width: 1024px) {
+      .section-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    }
+
+    .prose p { margin-bottom: 16px; font-size: 16px; }
+    .prose p:last-child { margin-bottom: 0; }
+    .prose b { color: var(--heading); font-weight: 600; }
+
+    /* Crew list — mirrors the experience layout */
+    .crew { list-style: none; }
+    .crew-item { margin-bottom: 12px; }
+    .crew-card {
+      position: relative;
+      display: grid;
+      gap: 16px;
+      align-items: center;
+      grid-template-columns: 64px 1fr;
+      padding: 16px;
+      border-radius: 8px;
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+    @media (min-width: 640px) { .crew-card { grid-template-columns: 72px 1fr; gap: 20px; } }
+    .crew-card:hover {
+      background: rgba(30, 41, 59, 0.5);
+      box-shadow: inset 0 1px 0 0 rgba(148,163,184,0.1);
+    }
+    :root[data-theme="light"] .crew-card:hover { background: rgba(226,232,240,0.6); }
+
+    .avatar {
+      width: 64px; height: 64px;
+      border-radius: 50%;
+      display: grid; place-items: center;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 22px;
+      color: var(--slate-950);
+      letter-spacing: -0.02em;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.06);
+    }
+    @media (min-width: 640px) { .avatar { width: 72px; height: 72px; } }
+
+    .crew-name {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--heading);
+      letter-spacing: -0.01em;
+      transition: color 0.2s;
+    }
+    .crew-card:hover .crew-name { color: var(--gold-400); }
+    .crew-handle {
+      font-family: var(--font-mono);
+      font-size: 13px;
       color: var(--muted);
       margin-top: 2px;
     }
-
+    .tags { display: flex; flex-wrap: wrap; margin-top: 10px; }
     .tag {
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--accent);
-      background: rgba(255,210,63,0.12);
-      border-radius: 6px;
-      padding: 2px 7px;
-    }
-
-    /* Birthday note for Liv */
-    .liv {
-      margin-top: 28px;
-      text-align: center;
-      background: linear-gradient(135deg, rgba(255,210,63,0.10), rgba(255,110,199,0.10));
-      border: 1px solid rgba(255,210,63,0.22);
-      border-radius: 18px;
-      padding: 24px 20px;
-      opacity: 0;
-      animation: rise 0.5s ease forwards;
-      animation-delay: 0.55s;
-    }
-
-    .liv .cake { font-size: 34px; }
-    .liv .txt { margin-top: 8px; font-size: 15px; color: var(--text); }
-    .liv .txt b { color: var(--accent); }
-    .liv .sub { margin-top: 4px; font-size: 13px; color: var(--muted); }
-
-    footer {
-      text-align: center;
-      margin-top: 40px;
+      display: inline-flex; align-items: center;
+      margin-right: 6px; margin-top: 6px;
+      border-radius: 999px;
+      background: rgba(240, 180, 41, 0.10);
+      padding: 3px 11px;
       font-size: 12px;
-      color: #45454b;
-      letter-spacing: 0.03em;
+      font-weight: 500;
+      line-height: 1.4;
+      color: var(--gold-300);
+    }
+    :root[data-theme="light"] .tag { color: var(--gold-500); }
+
+    /* Birthday callout */
+    .birthday {
+      position: relative;
+      margin-top: 8px;
+      border: 1px solid rgba(240, 180, 41, 0.25);
+      border-radius: 12px;
+      padding: 28px 24px;
+      text-align: center;
+      background: linear-gradient(135deg, rgba(240,180,41,0.08), rgba(222,145,29,0.03));
+      overflow: hidden;
+    }
+    .birthday .cake { font-size: 36px; line-height: 1; }
+    .birthday .headline {
+      margin-top: 10px;
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--heading);
+    }
+    .birthday .headline b { color: var(--gold-400); }
+    .birthday .sub { margin-top: 6px; font-size: 14px; color: var(--body); }
+    .birthday .gratis {
+      margin-top: 14px;
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.02em;
+      color: var(--gold-300);
+      border: 1px solid rgba(240,180,41,0.25);
+      border-radius: 999px;
+      padding: 5px 14px;
     }
 
-    @keyframes rise {
-      from { opacity: 0; transform: translateY(14px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    footer { padding-bottom: 24px; }
+    .footer-text { font-family: var(--font-mono); font-size: 12px; color: var(--slate-600); }
+
+    /* Fade-in */
+    .reveal { opacity: 0; transform: translateY(14px); animation: rise 0.55s ease forwards; }
+    @keyframes rise { to { opacity: 1; transform: none; } }
   </style>
 </head>
 <body>
-  <div class="glow"></div>
-  <div class="wrap">
-    <header>
-      <span class="eyebrow">Södermalm · Stockholm</span>
-      <h1>Team S<span class="o">ö</span>der</h1>
-      <p class="subtitle">
-        The crew.
-        <span class="count">6 members strong</span>
-      </p>
+  <div id="glow" aria-hidden="true"></div>
+
+  <div class="controls">
+    <button id="theme-toggle" class="toggle" aria-label="Toggle theme">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+    </button>
+  </div>
+
+  <div class="container">
+    <!-- ===== SIDEBAR ===== -->
+    <header class="sidebar">
+      <div>
+        <h1 class="brand">Team S<span class="o">ö</span>der</h1>
+        <p class="role">Södermalm · Stockholm</p>
+        <p class="tagline">Somewhere between Söder and the afterparty. The crew, minus the birthday girl.</p>
+
+        <nav class="jump" aria-label="In-page jump links">
+          <ul>
+            <li>
+              <a class="nav-link active" href="#about">
+                <span class="nav-indicator"></span>
+                <span class="nav-text">Intro</span>
+              </a>
+            </li>
+            <li>
+              <a class="nav-link" href="#crew">
+                <span class="nav-indicator"></span>
+                <span class="nav-text">The Crew</span>
+              </a>
+            </li>
+            <li>
+              <a class="nav-link" href="#liv">
+                <span class="nav-indicator"></span>
+                <span class="nav-text">Birthday</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+
+      <div class="socials" aria-label="Team">
+        <span class="footer-text">6 members · 1 legend turning a year older</span>
+      </div>
     </header>
 
-    <ul class="members" id="members"></ul>
+    <!-- ===== MAIN ===== -->
+    <main id="content">
+      <section id="about" aria-label="Intro">
+        <h2 class="section-label">Intro</h2>
+        <div class="prose">
+          <p>Hej.</p>
+          <p>This is <b>Team Söder</b> — the ones who show up, stay late, and make the night worth remembering.</p>
+          <p>Today the whole team is on one mission: making sure <b>Liv</b> has the birthday she deserves. 🥂</p>
+        </div>
+      </section>
 
-    <div class="liv">
-      <div class="cake">🎂</div>
-      <p class="txt">Today it's all about <b>Liv Namude</b></p>
-      <p class="sub">Grattis på födelsedagen! The team's got the day covered. 🥳</p>
-    </div>
+      <section id="crew" aria-label="The Crew">
+        <h2 class="section-label">The Crew</h2>
+        <ul class="crew" id="crew-list"></ul>
+      </section>
 
-    <footer>Made with love for the party · 2026</footer>
+      <section id="liv" aria-label="Birthday">
+        <h2 class="section-label">Birthday</h2>
+        <div class="birthday reveal">
+          <div class="cake">🎂</div>
+          <p class="headline">Today it's all about <b>Liv Namude</b></p>
+          <p class="sub">Not on the team list today — she's the reason we're all here.</p>
+          <span class="gratis">grattis på födelsedagen 🥳</span>
+        </div>
+      </section>
+
+      <footer>
+        <p class="footer-text">Made for the party · Söder 2026</p>
+      </footer>
+    </main>
   </div>
 
   <script>
     const team = [
-      { name: "Emma von Roth",       handle: "@sjoberg.emma",    c1: "#ff8a5c", c2: "#ff6ec7" },
-      { name: "Hanna Åkerwall",      handle: "@hanna.akerwall",  c1: "#ff6b6b", c2: "#ffa26b" },
-      { name: "Joakim Glimsjö",      handle: "@joakim.glimsjo",  c1: "#5cc8ff", c2: "#6b8bff" },
-      { name: "Lydia Mix Braathen",  handle: "@lydia.braathen",  c1: "#a06bff", c2: "#5cc8ff" },
-      { name: "Nikki Svärdsén",      handle: "@nikki.svardsen",  c1: "#4fd1a5", c2: "#5cc8ff" },
-      { name: "Ruy Ramos",           handle: "@ruy.ramos",       c1: "#ffd23f", c2: "#ff8a5c" },
+      { name: "Emma von Roth",      handle: "@sjoberg.emma",   tags: ["Söder OG", "Ride or die"],   c1: "#ff8a5c", c2: "#ff6ec7" },
+      { name: "Hanna Åkerwall",     handle: "@hanna.akerwall", tags: ["Sunshine", "Original crew"], c1: "#ff6b6b", c2: "#ffa26b" },
+      { name: "Joakim Glimsjö",     handle: "@joakim.glimsjo", tags: ["Certified legend"],           c1: "#5cc8ff", c2: "#6b8bff" },
+      { name: "Lydia Mix Braathen", handle: "@lydia.braathen", tags: ["The mix", "VIP"],             c1: "#a06bff", c2: "#5cc8ff" },
+      { name: "Nikki Svärdsén",     handle: "@nikki.svardsen", tags: ["Main character"],             c1: "#4fd1a5", c2: "#5cc8ff" },
+      { name: "Ruy Ramos",          handle: "@ruy.ramos",      tags: ["Host", "Söder OG"],           c1: "#f0b429", c2: "#ff8a5c" },
     ];
 
     function initials(name) {
@@ -227,19 +398,55 @@
       return picks.map(w => w[0]).join("").toUpperCase();
     }
 
-    const list = document.getElementById("members");
+    const list = document.getElementById("crew-list");
     team.forEach((m, i) => {
       const li = document.createElement("li");
-      li.className = "member";
-      li.style.animationDelay = (0.08 * i) + "s";
+      li.className = "crew-item reveal";
+      li.style.animationDelay = (0.07 * i) + "s";
       li.innerHTML = `
-        <div class="avatar" style="background: linear-gradient(135deg, ${m.c1}, ${m.c2});">${initials(m.name)}</div>
-        <div class="info">
-          <div class="name">${m.name}</div>
-          <div class="handle">${m.handle}</div>
+        <div class="crew-card">
+          <div class="avatar" style="background: linear-gradient(135deg, ${m.c1}, ${m.c2});">${initials(m.name)}</div>
+          <div>
+            <div class="crew-name">${m.name}</div>
+            <div class="crew-handle">${m.handle}</div>
+            <div class="tags">${m.tags.map(t => `<span class="tag">${t}</span>`).join("")}</div>
+          </div>
         </div>`;
       list.appendChild(li);
     });
+
+    /* ===== Cursor-follow gold glow ===== */
+    const glow = document.getElementById("glow");
+    let gx = window.innerWidth / 2, gy = 160;
+    function isLight() { return document.documentElement.getAttribute("data-theme") === "light"; }
+    function paintGlow() {
+      const color = isLight() ? "rgba(240, 180, 41, 0.10)" : "rgba(240, 180, 41, 0.14)";
+      glow.style.background = `radial-gradient(600px at ${gx}px ${gy}px, ${color}, transparent 80%)`;
+    }
+    document.addEventListener("mousemove", (e) => { gx = e.clientX; gy = e.clientY; paintGlow(); });
+    paintGlow();
+
+    /* ===== Theme toggle ===== */
+    const saved = localStorage.getItem("theme");
+    if (saved === "light") document.documentElement.setAttribute("data-theme", "light");
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      if (isLight()) { document.documentElement.removeAttribute("data-theme"); localStorage.setItem("theme", "dark"); }
+      else { document.documentElement.setAttribute("data-theme", "light"); localStorage.setItem("theme", "light"); }
+      paintGlow();
+    });
+
+    /* ===== Scroll-spy nav ===== */
+    const sections = document.querySelectorAll("section[id]");
+    const links = document.querySelectorAll(".nav-link");
+    function spy() {
+      let current = "";
+      const bottom = window.innerHeight + window.scrollY >= document.body.offsetHeight - 80;
+      if (bottom) { current = sections[sections.length - 1].id; }
+      else { sections.forEach(s => { if (window.scrollY >= s.offsetTop - 200) current = s.id; }); }
+      links.forEach(l => l.classList.toggle("active", l.getAttribute("href") === "#" + current));
+    }
+    window.addEventListener("scroll", spy);
+    spy();
   </script>
 </body>
 </html>
